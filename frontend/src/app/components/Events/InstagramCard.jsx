@@ -21,13 +21,10 @@ function getTitleFontSize(title) {
 }
 
 function getSummaryFontSize(summary) {
-  if (summary.length > 150) {
-    return "2xl";
-  }
   if (summary.length > 105) {
-    return "2xl";
+    return "3xl";
   }
-  return "3xl";
+  return "4xl";
 }
 
 function getDescriptionLineCount(description) {
@@ -115,6 +112,7 @@ export default function InstagramCard({ event }) {
           color="gray.800"
           fontWeight="500"
           noOfLines={3}
+          flexShrink={0}
         >
           {event.summary_short}
         </Text>
@@ -122,7 +120,8 @@ export default function InstagramCard({ event }) {
         <Box
           w="100%"
           flex="1"
-          minH="220px"
+          minH="160px"
+          maxH="320px"
           bg="#f7fbfa"
           display="flex"
           justifyContent="center"
@@ -148,7 +147,7 @@ export default function InstagramCard({ event }) {
           py={4}
           flexShrink={0}
         >
-          <Stack spacing={1} fontSize="xl" color="gray.800" lineHeight="short">
+          <Stack spacing={1} fontSize="2xl" color="gray.800" lineHeight="short">
             <Text fontWeight="800">📅 {formatDateRange(event)}</Text>
             {eventTime && <Text>🕒 {eventTime}</Text>}
             {event.venue_name && <Text>📍 {event.venue_name}</Text>}
@@ -158,7 +157,7 @@ export default function InstagramCard({ event }) {
         </Box>
 
         <Text
-          fontSize="2xl"
+          fontSize="3xl"
           lineHeight="short"
           color="gray.800"
           noOfLines={getDescriptionLineCount(event.summary_long || "")}
@@ -170,8 +169,9 @@ export default function InstagramCard({ event }) {
 
       <Flex
         px={18}
-        py={10}
-        minH="11%"
+        pt={2}
+        pb={4}
+        minH="5%"
         flexShrink={0}
         justify="space-between"
         align="flex-end"
