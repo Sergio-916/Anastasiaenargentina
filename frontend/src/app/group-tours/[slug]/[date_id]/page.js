@@ -1,5 +1,6 @@
 import { getBackendUrl } from "@/utils/settings";
 import { notFound } from "next/navigation";
+import NextLink from "next/link";
 import {
   Box,
   Heading,
@@ -8,6 +9,7 @@ import {
   SimpleGrid,
   Container,
   Divider,
+  Link,
 } from "@chakra-ui/react";
 
 // Force dynamic rendering for this page
@@ -121,6 +123,36 @@ export default async function TourPage({ params }) {
             </Text>
           )}
         </Box>
+        <Text mt={4}>
+          👉Запись в{" "}
+          <Link
+            as={NextLink}
+            color="#004D40"
+            fontWeight="bold"
+            textDecoration="underline"
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://ig.me/m/anastasiaenargentina/"
+          >
+            Директ инстаграм
+          </Link>{" "}
+          или{" "}
+          <Link
+            as={NextLink}
+            color="#004D40"
+            fontWeight="bold"
+            textDecoration="underline"
+            target="_blank"
+            rel="noopener noreferrer"
+            href={`https://wa.me/541127588458?text=${encodeURIComponent(`Привет! Меня интересует групповая экскурсия «${tour.name}» ${formatDate(tour.date)}.`)}`}
+          >
+            WhatsApp
+          </Link>
+        </Text>
+        <Text my={4}>
+          Если вашей даты нет, вы можете заказать индивидуальную экскурсию на
+          удобное вам время.
+        </Text>
       </Box>
     </Container>
   );

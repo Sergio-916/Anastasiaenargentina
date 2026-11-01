@@ -40,7 +40,7 @@ export default async function GroupToursPage() {
       year: "numeric",
     });
   };
-  
+
   const monthNames = {
   1: "Январь",
   2: "Февраль",
@@ -50,7 +50,7 @@ export default async function GroupToursPage() {
   6: "Июнь",
   7: "Июль",
   8: "Август",
-  9: "Сентябрь", 
+  9: "Сентябрь",
   10: "Октябрь",
   11: "Ноябрь",
   12: "Декабрь",
@@ -78,14 +78,17 @@ export default async function GroupToursPage() {
 
   if (filteredTours.length === 0) {
     return <NoGroupTours />;
-  } 
+  }
 
   return (
     <Container maxW="container.lg" minH={["none", "none", "75vh"]}>
       <Heading as="h1" size="lg" m={4}>
-        Расписание экскурсий на {currentMonthName} 
+        Расписание экскурсий на {currentMonthName}
         { nextMonthName ? ` и ${nextMonthName}` : ""}
       </Heading>
+      <Text mb={4} color="gray.600" fontSize="sm">
+        Нажмите на экскурсию, чтобы узнать подробности и условия записи.
+      </Text>
       <List>
         {filteredTours.map((tour) => (
           <ListItem key={tour.date_id}>

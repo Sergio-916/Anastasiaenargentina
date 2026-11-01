@@ -124,6 +124,15 @@ async def main():
             }
             print(f"Saved {_output_dir / image_name}")
 
+        final_order = len(events) + 1
+        final_image_name = await save_card(page, site_url, "group-tours", final_order)
+        cards["group-tours"] = {
+            "order": final_order,
+            "title": "Групповые экскурсии",
+            "official_url": f"{site_url}/group-tours",
+        }
+        print(f"Saved {_output_dir / final_image_name}")
+
         await browser.close()
 
     _manifest_path.write_text(

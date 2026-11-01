@@ -18,6 +18,8 @@ class ScheduledTourResponse(BaseModel):
     date_id: int
     raw_date: date
     time: str
+    duration: int
+    cost: str
 
 
 class TourDetailResponse(BaseModel):
@@ -53,7 +55,9 @@ def read_tours(
             Tour.slug,
             TourDate.id,
             TourDate.date,
-            TourDate.time
+            TourDate.time,
+            Tour.duration,
+            Tour.cost,
         )
         .join(TourDate, Tour.id == TourDate.tour_id)
         .order_by(TourDate.date, TourDate.time)
@@ -71,7 +75,9 @@ def read_tours(
             slug=row[1],
             date_id=row[2],
             raw_date=row[3],
-            time=row[4]
+            time=row[4],
+            duration=row[5],
+            cost=row[6],
         )
         for row in results
     ]
@@ -118,4 +124,3 @@ def read_tour_by_slug_and_date(
         time=tour_date.time,
         date_id=tour_date.id,
     )
-

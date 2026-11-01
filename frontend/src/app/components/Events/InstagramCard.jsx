@@ -21,11 +21,10 @@ function getTitleFontSize(title) {
 }
 
 function getSummaryFontSize(summary) {
-  if (summary.length > 105) {
-    return "3xl";
+  return "3xl";
   }
-  return "4xl";
-}
+
+
 
 function getDescriptionLineCount(description) {
   if (description.length > 380) {
@@ -121,7 +120,6 @@ export default function InstagramCard({ event }) {
           w="100%"
           flex="1"
           minH="160px"
-          maxH="320px"
           bg="#f7fbfa"
           display="flex"
           justifyContent="center"

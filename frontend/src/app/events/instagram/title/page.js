@@ -3,6 +3,7 @@ import { Box } from "@chakra-ui/react";
 
 import EventsInstagramTitle from "@/app/components/Events/EventsInstagramTitle";
 import { getBackendUrl } from "@/utils/settings";
+import { addDays, getInstagramWeekStart } from "@/utils/instagramDates";
 
 export const dynamic = "force-dynamic";
 
@@ -33,25 +34,6 @@ function getShortTermDateRange(events) {
     startDate: weekStart,
     endDate: addDays(weekStart, 6),
   };
-}
-
-function addDays(dateString, days) {
-  const date = new Date(`${dateString}T00:00:00`);
-  date.setDate(date.getDate() + days);
-
-  return date.toISOString().slice(0, 10);
-}
-
-function getInstagramWeekStart() {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const day = today.getDay();
-  const daysFromMonday = day === 0 ? -1 : day - 1;
-  const weekStart = new Date(today);
-  weekStart.setDate(today.getDate() - daysFromMonday);
-
-  return weekStart.toISOString().slice(0, 10);
 }
 
 export default async function InstagramTitlePage() {

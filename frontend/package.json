@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "test:group-tours": "node --test tests/group-tours-card.test.cjs",
     "postbuild": "next-sitemap"
   },
   "dependencies": {
