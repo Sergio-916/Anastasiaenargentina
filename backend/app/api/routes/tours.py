@@ -1,6 +1,7 @@
 
 from typing import Any
 from fastapi import APIRouter, HTTPException
+from sqlalchemy import Time, cast
 from sqlmodel import select
 from datetime import date
 
@@ -60,7 +61,7 @@ def read_tours(
             Tour.cost,
         )
         .join(TourDate, Tour.id == TourDate.tour_id)
-        .order_by(TourDate.date, TourDate.time)
+        .order_by(TourDate.date, cast(TourDate.time, Time), TourDate.id)
         .offset(skip)
         .limit(limit)
     )
