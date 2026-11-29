@@ -1,4 +1,3 @@
-import NextLink from "next/link";
 import {
   Container,
   Heading,
@@ -7,8 +6,9 @@ import {
   Text,
   Link,
 } from "@chakra-ui/react";
-import { SHOW_GROUP_TOURS, getBackendUrl } from "@/utils/settings";
+import { getBackendUrl } from "@/utils/settings";
 import NoGroupTours from "@/app/components/NoGroupTours";
+import GroupTourBooking from "@/app/components/GroupTourBooking";
 
 export const metadata = {
   title: "Групповые экскурсии",
@@ -93,43 +93,12 @@ export default async function GroupToursPage() {
         {filteredTours.map((tour) => (
           <ListItem key={tour.date_id}>
             <Link href={`/group-tours/${tour.slug}/${tour.date_id}`}>
-              📅 {formatDate(tour.raw_date)}, {tour.time} - {tour.name}
+              📅 {formatDate(tour.raw_date)} {tour.time} - {tour.name}
             </Link>
           </ListItem>
         ))}
       </List>
-      <Text mt={4}>
-        👉Запись в{" "}
-        <Link
-          as={NextLink}
-          style={{
-            color: "#004D40",
-            fontStyle: "bold",
-            textDecoration: "underline",
-          }}
-          target="_blank"
-          href="https://ig.me/m/anastasiaenargentina/"
-        >
-          Директ инстаграм
-        </Link>{" "}
-        или{" "}
-        <Link
-          as={NextLink}
-          style={{
-            color: "#004D40",
-            fontStyle: "bold",
-            textDecoration: "underline",
-          }}
-          target="_blank"
-          href="https://wa.me/541127588458?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%9C%D0%B5%D0%BD%D1%8F%20%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D1%8D%D0%BA%D1%81%D0%BA%D1%83%D1%80%D1%81%D0%B8%D1%8F"
-        >
-          WhatsApp
-        </Link>
-      </Text>
-      <Text my={4}>
-        Если вашей даты нет, вы можете заказать индивидуальную экскурсию на
-        удобное вам время.
-      </Text>
+      <GroupTourBooking />
     </Container>
   );
 }
