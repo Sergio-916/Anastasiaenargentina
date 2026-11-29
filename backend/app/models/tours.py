@@ -11,7 +11,7 @@ class Tour(SQLModel, table=True):
     name: str = Field(max_length=255)
     duration: int
     cost: str = Field(max_length=50)
-    additional_cost: str = Field(max_length=50)
+    additional_cost: Optional[str] = Field(default=None, max_length=50)
     meeting_point: str = Field(max_length=255)
     description: str = Field(max_length=1000)
     additional_description: str = Field(max_length=1000)

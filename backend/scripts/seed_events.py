@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Seed events from backend/data/events JSON files.
+Replace all database events with events from backend/data/events JSON files.
 
 Usage:
     python scripts/seed_events.py [--file PATH] [--force] [--hidden] [--dry-run] [--production]
 
-By default, existing events are skipped and imported events are public
-(`is_visible=true`). Use --force to update existing records and --hidden to
-import records without showing them on the public site.
+All existing events are deleted before importing, in the same transaction.
+Imported events are public (`is_visible=true`); use --hidden to hide them.
+--force is accepted for compatibility but is no longer required.
 """
 
 # ruff: noqa: E402, T201
@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, delete, func, text
 from sqlalchemy.engine import Engine
 from sqlmodel import Session, select
 
@@ -69,7 +69,7 @@ SSH_TUNNEL_PORT = 5434
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Seed events from JSON")
+    parser = argparse.ArgumentParser(description="Replace all database events from JSON")
     parser.add_argument(
         "--file",
         type=str,
@@ -79,7 +79,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--force",
         action="store_true",
-        help="Update existing events by slug",
+        help="Compatibility flag; all events are always replaced",
     )
     parser.add_argument(
         "--hidden",
@@ -179,50 +179,38 @@ def load_events(file_path: Path, visible: bool) -> list[Event]:
                 is_long_term=is_long_term,
                 is_visible=visible,
             )
-            events.append(event)
+            events.append(Event.model_validate(event))
 
     return events
-
-
-def update_event(existing: Event, incoming: Event) -> None:
-    data = incoming.model_dump(exclude={"id", "created_at"})
-    existing.sqlmodel_update(data, update={"updated_at": datetime.now()})
 
 
 def seed_events(
     session: Session,
     events: list[Event],
     *,
-    force: bool,
     dry_run: bool,
-) -> tuple[int, int, int]:
-    created = 0
-    updated = 0
-    skipped = 0
-
+) -> tuple[int, int]:
+    slugs: set[str] = set()
     for event in events:
-        existing = session.exec(select(Event).where(Event.slug == event.slug)).first()
-        if existing:
-            if not force:
-                skipped += 1
-                print(f"  - skip existing: {event.slug}")
-                continue
-            updated += 1
-            print(f"  - update: {event.slug}")
-            if not dry_run:
-                update_event(existing, event)
-                session.add(existing)
-            continue
+        if event.slug in slugs:
+            raise ValueError(f"Duplicate event slug in input: {event.slug}")
+        slugs.add(event.slug)
 
-        created += 1
+    deleted = session.exec(select(func.count()).select_from(Event)).one()
+    print(f"  - {'would delete' if dry_run else 'replace'} all existing events: {deleted}")
+    for event in events:
         print(f"  - create: {event.slug}")
-        if not dry_run:
-            session.add(event)
 
     if not dry_run:
-        session.commit()
+        try:
+            session.execute(delete(Event))
+            session.add_all(events)
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
 
-    return created, updated, skipped
+    return deleted, len(events)
 
 
 def confirm_production_write(args: argparse.Namespace) -> None:
@@ -233,7 +221,7 @@ def confirm_production_write(args: argparse.Namespace) -> None:
     print(
         f"  Database: {settings.POSTGRES_SERVER}:{settings.POSTGRES_PORT}/{settings.POSTGRES_DB}"
     )
-    print("  WARNING: this will write to production database.")
+    print("  WARNING: this will delete ALL existing events and import the selected JSON file.")
     response = input("  Continue? (yes/no): ")
     if response.lower() not in ("yes", "y"):
         print("Aborted.")
@@ -290,15 +278,14 @@ def process_with_engine(
         return
 
     with Session(engine) as session:
-        created, updated, skipped = seed_events(
+        deleted, created = seed_events(
             session,
             events,
-            force=args.force,
             dry_run=args.dry_run,
         )
 
     action = "Would import" if args.dry_run else "Imported"
-    print(f"{action}: created={created}, updated={updated}, skipped={skipped}")
+    print(f"{action}: deleted={deleted}, created={created}")
 
 
 def main() -> None:

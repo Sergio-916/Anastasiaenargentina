@@ -47,7 +47,7 @@ DDL_STATEMENTS = {
             name VARCHAR(255) NOT NULL,
             duration INTEGER NOT NULL,
             cost VARCHAR(50) NOT NULL,
-            additional_cost VARCHAR(50) NOT NULL,
+            additional_cost VARCHAR(50),
             meeting_point VARCHAR(255) NOT NULL,
             description VARCHAR(1000) NOT NULL,
             additional_description VARCHAR(1000) NOT NULL,

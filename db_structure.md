@@ -45,7 +45,7 @@ Alembic revision `121f4837c176` (`ensure_seeded_site_tables`) creates the seeded
 | name                 | VARCHAR(255) | NOT NULL          |                    |
 | duration             | INTEGER      | NOT NULL          |                    |
 | cost                 | VARCHAR(50)  | NOT NULL          |                    |
-| additional_cost      | VARCHAR(50)  | NOT NULL          |                    |
+| additional_cost      | VARCHAR(50)  | NULL              | Optional additional expenses |
 | meeting_point        | VARCHAR(255) | NOT NULL          |                    |
 | description          | VARCHAR(1000)| NOT NULL          |                    |
 | additional_description | VARCHAR(1000)| NOT NULL       |                    |

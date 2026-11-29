@@ -30,7 +30,7 @@ class TourDetailResponse(BaseModel):
     additional_description: str
     duration: int
     cost: str
-    additional_cost: str
+    additional_cost: str | None = None
     meeting_point: str
     max_capacity: int | None
     date: date

@@ -64,6 +64,13 @@ async def wait_for_images(page):
     )
 
 
+def clear_generated_artifacts() -> None:
+    for path in _output_dir.iterdir():
+        if path.is_file() and (path.suffix == ".png" or path.name == "cards.json"):
+            path.unlink()
+            print(f"Deleted {path}")
+
+
 async def save_card(page, site_url: str, slug: str, order: int):
     image_path = _output_dir / f"{order}-{slug}.png"
 
@@ -102,6 +109,8 @@ async def main():
     if not events:
         print("No active events found.")
         return
+
+    clear_generated_artifacts()
 
     async with async_playwright() as p:
         browser = await p.chromium.launch()
